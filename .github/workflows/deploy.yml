@@ -34,7 +34,7 @@ jobs:
 
       # 1. Deploy Model Service
       - name: Build Model Service
-        run: gcloud builds submit model --tag gcr.io/${{ env.PROJECT_ID }}/${{ env.MODEL_SERVICE }}
+        run: gcloud builds submit model --tag gcr.io/${{ env.PROJECT_ID }}/${{ env.MODEL_SERVICE }} --timeout=20m
 
       - name: Deploy Model Service
         run: |
