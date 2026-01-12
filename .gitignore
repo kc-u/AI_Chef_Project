@@ -6,3 +6,5 @@ __pycache__/
 model/runs/  # Ultralytics runs output
 *.env
 *.log
+
+cloud_run_env.yaml

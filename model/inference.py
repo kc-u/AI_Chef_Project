@@ -49,7 +49,7 @@ def predict_image(image_path: str) -> List[str]:
     model = ModelLoader.get_model()
     
     # 執行推論
-    results = model(image_path)
+    results = model(image_path, conf=0.15)
     
     detected_items = []
     

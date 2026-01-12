@@ -10,12 +10,22 @@ load_dotenv()
 def get_db_connection():
     """建立並回傳資料庫連線"""
     try:
-        connection = mysql.connector.connect(
-            host=os.environ.get('DB_HOST'),
-            user=os.environ.get('DB_USER'),
-            password=os.environ.get('DB_PASSWORD'),
-            database=os.environ.get('DB_NAME')
-        )
+        if os.environ.get('INSTANCE_CONNECTION_NAME'):
+            # Cloud SQL Connection via Unix Socket
+            connection = mysql.connector.connect(
+                unix_socket=f"/cloudsql/{os.environ.get('INSTANCE_CONNECTION_NAME')}",
+                user=os.environ.get('DB_USER'),
+                password=os.environ.get('DB_PASSWORD'),
+                database=os.environ.get('DB_NAME')
+            )
+        else:
+            # Local Connection
+            connection = mysql.connector.connect(
+                host=os.environ.get('DB_HOST'),
+                user=os.environ.get('DB_USER'),
+                password=os.environ.get('DB_PASSWORD'),
+                database=os.environ.get('DB_NAME')
+            )
         return connection
     except Error as e:
         print(f"資料庫連線失敗: {e}")
