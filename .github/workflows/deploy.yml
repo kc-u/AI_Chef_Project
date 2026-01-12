@@ -1,0 +1,57 @@
+name: Deploy to Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  PROJECT_ID: ai-chef-project-484108
+  REGION: asia-east1
+  MODEL_SERVICE: chef-model
+  LINEBOT_SERVICE: chef-linebot
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Google Auth
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: '${{ secrets.GCP_SA_KEY }}'
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      # 1. Deploy Model Service
+      - name: Build Model Service
+        run: gcloud builds submit model --tag gcr.io/${{ env.PROJECT_ID }}/${{ env.MODEL_SERVICE }}
+
+      - name: Deploy Model Service
+        run: |
+          gcloud run deploy ${{ env.MODEL_SERVICE }} \
+            --image gcr.io/${{ env.PROJECT_ID }}/${{ env.MODEL_SERVICE }} \
+            --region ${{ env.REGION }} \
+            --memory 2Gi \
+            --allow-unauthenticated
+
+      # 2. Deploy LineBot Service
+      - name: Build LineBot Service
+        run: gcloud builds submit linebot --tag gcr.io/${{ env.PROJECT_ID }}/${{ env.LINEBOT_SERVICE }}
+
+      - name: Deploy LineBot Service
+        run: |
+          gcloud run deploy ${{ env.LINEBOT_SERVICE }} \
+            --image gcr.io/${{ env.PROJECT_ID }}/${{ env.LINEBOT_SERVICE }} \
+            --region ${{ env.REGION }} \
+            --allow-unauthenticated
+            # Configs/Env vars are preserved from previous revision
