@@ -1,6 +1,6 @@
 # 👨‍🍳 AI Chef Project
 
-An AI-powered LINE Bot that recognizes ingredients from images and suggests recipes using YOLOv8 and Microservices architecture.
+An AI-powered LINE Bot that recognizes ingredients from images and suggests recipes using YOLO and Microservices architecture.
 
 ## 🚀 Features
 *   **Image Recognition**: Detects ingredients using a custom-trained YOLO model.
